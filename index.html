@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix GenAI Decision Flowchart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #ffffff;
+            padding: 60px 40px;
+            color: #141414;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+        }
+
+        .header {
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 3px solid #E50914;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            color: #E50914;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 18px;
+            color: #564d4d;
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+
+        .citation {
+            font-size: 13px;
+            color: #666;
+            margin-top: 15px;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            border-left: 3px solid #2196F3;
+        }
+
+        .citation a {
+            color: #2196F3;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .citation a:hover {
+            text-decoration: underline;
+        }
+
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            color: #E50914;
+            margin: 50px 0 30px 0;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .box {
+            padding: 25px 35px;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.5;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 500px;
+            font-weight: 400;
+        }
+
+        .box strong {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .box.start {
+            background: #E3F2FD;
+            border: 3px solid #2196F3;
+            color: #0D47A1;
+            border-radius: 60px;
+        }
+
+        .box.action {
+            background: #FFF9C4;
+            border: 3px solid #FBC02D;
+            color: #F57F17;
+        }
+
+        .box.low-risk {
+            background: #C8E6C9;
+            border: 3px solid #388E3C;
+            color: #1B5E20;
+        }
+
+        .box.warning {
+            background: #FFF3E0;
+            border: 3px solid #F57C00;
+            color: #E65100;
+        }
+
+        .box.stop {
+            background: #FFCDD2;
+            border: 3px solid #D32F2F;
+            color: #B71C1C;
+        }
+
+        .box.decision {
+            background: #F3E5F5;
+            border: 3px solid #9C27B0;
+            color: #4A148C;
+            border-radius: 8px;
+            max-width: 600px;
+        }
+
+        .arrow {
+            font-size: 32px;
+            color: #666;
+            font-weight: 300;
+        }
+
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .principle-box {
+            background: #f8f8f8;
+            padding: 25px;
+            border-radius: 4px;
+            border-left: 4px solid #E50914;
+        }
+
+        .principle-box h4 {
+            color: #E50914;
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .principle-box p {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .warning-box {
+            background: #FFCDD2;
+            border: 3px solid #D32F2F;
+            border-radius: 8px;
+            padding: 25px;
+            text-align: center;
+            color: #B71C1C;
+            font-weight: 500;
+            margin: 30px auto;
+            max-width: 700px;
+        }
+
+        .warning-box strong {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .categories-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .category-card {
+            background: #f8f8f8;
+            padding: 30px;
+            border-radius: 4px;
+            border-top: 4px solid #E50914;
+        }
+
+        .category-card h3 {
+            color: #E50914;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .category-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .category-card li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .category-card li:before {
+            content: "⛔";
+            position: absolute;
+            left: 0;
+            font-size: 16px;
+        }
+
+        .final-output-section {
+            margin: 40px 0;
+        }
+
+        .split-flow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .flow-branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .branch-label {
+            font-weight: 700;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        .branch-label.temporary {
+            color: #388E3C;
+        }
+
+        .branch-label.final {
+            color: #D32F2F;
+        }
+
+        .quick-ref {
+            background: #E3F2FD;
+            padding: 30px;
+            border-radius: 4px;
+            border-left: 4px solid #2196F3;
+            margin-top: 40px;
+        }
+
+        .quick-ref h3 {
+            color: #0D47A1;
+            margin-bottom: 18px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .quick-ref ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .quick-ref li {
+            padding: 8px 0;
+            padding-left: 30px;
+            position: relative;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .quick-ref li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #388E3C;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+            padding: 30px;
+            background: #f8f8f8;
+            border-radius: 4px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .legend-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+            border: 3px solid;
+            flex-shrink: 0;
+        }
+
+        .legend-box.green {
+            background: #C8E6C9;
+            border-color: #388E3C;
+        }
+
+        .legend-box.yellow {
+            background: #FFF3E0;
+            border-color: #F57C00;
+        }
+
+        .legend-box.red {
+            background: #FFCDD2;
+            border-color: #D32F2F;
+        }
+
+        .legend-item span {
+            font-weight: 500;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            background: #f8f8f8;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #666;
+            line-height: 1.7;
+        }
+
+        .footer-note strong {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #2196F3;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        @media print {
+            body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>Netflix GenAI Decision Flowchart</h1>
+            <div class="subtitle">A comprehensive guide for using Generative AI in Content Production</div>
+            <div class="citation">
+                <strong>Source:</strong> Netflix Partner Help Center<br>
+                <a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/43393929218323-Using-Generative-AI-in-Content-Production" target="_blank">Using Generative AI in Content Production</a>
+            </div>
+        </div>
+
+        <div class="flowchart">
+            <!-- STEP 1: START -->
+            <div class="flow-step">
+                <div class="box start">
+                    <strong>Step 1: Start</strong>
+                    Planning to Use GenAI in Production?
+                </div>
+                <span class="arrow">↓</span>
+                <div class="box action">
+                    <strong>Inform Netflix Contact</strong>
+                    Share intended use of GenAI
+                </div>
+            </div>
+
+            <!-- STEP 2: GUIDING PRINCIPLES -->
+            <div class="section-title">Step 2: Check All 5 Guiding Principles</div>
+            <div class="principles-grid">
+                <div class="principle-box">
+                    <h4>1. No Copyright Infringement</h4>
+                    <p>Outputs don't replicate copyrighted material or identifiable characteristics</p>
+                </div>
+                <div class="principle-box">
+                    <h4>2. No Data Storage</h4>
+                    <p>Tools don't store, reuse, or train on production data</p>
+                </div>
+                <div class="principle-box">
+                    <h4>3. Secure Environment</h4>
+                    <p>Use enterprise-secured tools when possible</p>
+                </div>
+                <div class="principle-box">
+                    <h4>4. Temporary Use</h4>
+                    <p>Generated material is not part of final deliverables</p>
+                </div>
+                <div class="principle-box">
+                    <h4>5. No Unauthorized Talent Use</h4>
+                    <p>Not replacing/generating talent performances without consent</p>
+                </div>
+            </div>
+
+            <div class="warning-box">
+                <strong>⚠️ If ANY principle is "No" or "Unsure"</strong><br>
+                Escalate to Netflix Contact for Written Approval
+            </div>
+
+            <!-- STEP 3: EVALUATE USE CASE -->
+            <div class="section-title">Step 3: Evaluate Your Specific Use Case</div>
+            <div class="categories-section">
+                <div class="category-card">
+                    <h3>Data Use</h3>
+                    <ul>
+                        <li>Using Netflix proprietary materials (unreleased assets, scripts)</li>
+                        <li>Using personal data (cast/crew details)</li>
+                        <li>Training models on unowned talent assets</li>
+                        <li>Using copyrighted works without clearance</li>
+                    </ul>
+                </div>
+
+                <div class="category-card">
+                    <h3>Creative Output</h3>
+                    <ul>
+                        <li>Generating main characters or key visual elements</li>
+                        <li>Creating story-critical fictional settings</li>
+                        <li>Using copyrighted material in prompts</li>
+                        <li>Referencing likenesses of public figures or deceased individuals</li>
+                    </ul>
+                </div>
+
+                <div class="category-card">
+                    <h3>Talent & Performance</h3>
+                    <ul>
+                        <li>Creating synthetic or digital replicas of talent</li>
+                        <li>Generating voices or likenesses without consent</li>
+                        <li>Significant alterations to performances</li>
+                        <li>Visual ADR (lip-sync changes for unscripted dialogue)</li>
+                    </ul>
+                </div>
+
+                <div class="category-card">
+                    <h3>Ethics & Representation</h3>
+                    <ul>
+                        <li>Content that could be mistaken for real events</li>
+                        <li>Fabricated footage or statements presented as authentic</li>
+                        <li>Impact on union-represented roles</li>
+                        <li>Replacing work typically done by union members</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- STEP 4: FINAL OUTPUT ASSESSMENT -->
+            <div class="section-title">Step 4: Final Output Assessment</div>
+            <div class="final-output-section">
+                <div class="flow-step">
+                    <div class="box decision">
+                        Is this for final deliverables or temporary use?
+                    </div>
+                    <span class="arrow">↓</span>
+                </div>
+
+                <div class="split-flow">
+                    <div class="flow-branch">
+                        <div class="branch-label temporary">Temporary Only</div>
+                        <span class="arrow">↓</span>
+                        <div class="box low-risk">
+                            <strong>✓ Low Risk</strong>
+                            Proceed with Netflix Contact Awareness
+                        </div>
+                    </div>
+
+                    <div class="flow-branch">
+                        <div class="branch-label final">Final Deliverables</div>
+                        <span class="arrow">↓</span>
+                        <div class="box warning">
+                            <strong>⚠ Incidental Background</strong>
+                            (Brief, not story-critical)<br>
+                            → Use Judgment
+                        </div>
+                        <div class="box stop">
+                            <strong>⛔ Prominent/Story-Critical</strong>
+                            Key visuals, character designs<br>
+                            → REQUIRES WRITTEN APPROVAL
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK REFERENCE -->
+            <div class="quick-ref">
+                <h3>Examples of Low-Risk Use (with guiding principles met):</h3>
+                <ul>
+                    <li>Ideation and moodboards (reference images, concept exploration)</li>
+                    <li>Temporary mockups and previsualization</li>
+                    <li>Brief, incidental background elements not referenced in dialogue</li>
+                    <li>Internal team reference materials</li>
+                </ul>
+            </div>
+
+            <!-- LEGEND -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box green"></div>
+                    <span><strong>Low Risk</strong><br>Can proceed with awareness</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box yellow"></div>
+                    <span><strong>Use Judgment</strong><br>May need escalation</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box red"></div>
+                    <span><strong>Stop</strong><br>Requires written approval</span>
+                </div>
+            </div>
+
+            <!-- FOOTER NOTE -->
+            <div class="footer-note">
+                <strong>Important:</strong> Using custom workflows or vendor services? All tools in the pipeline must meet Netflix standards for data protection, consent, and content integrity.
+                <br><br><strong>When in doubt, always consult your Netflix contact before proceeding.</strong>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <div>Generated by <strong>Ashraf Ali</strong></div>
+            <div class="footer-links">
+                <a href="https://ashrafali.net" target="_blank">ashrafali.net</a>
+                <a href="https://github.com/nerveband/netflix-genai-flowchart" target="_blank">github.com/nerveband/netflix-genai-flowchart</a>
+                <span>Submit PRs and improvements welcome</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
