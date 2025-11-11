@@ -36,6 +36,7 @@ PRs and improvements are welcome! Feel free to submit suggestions or corrections
 ## Credits
 
 Created by [Ashraf Ali](https://ashrafali.net)
+Generated with Claude Sonnet 4.5 + Claude Code.
 
 ## License
 
